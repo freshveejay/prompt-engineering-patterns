@@ -3,7 +3,7 @@ Prompt Engineering Patterns
 Reusable prompt templates and patterns for production AI
 """
 
-from typing import List, Dict, Any, Optional
+from typing import List, Dict
 from dataclasses import dataclass
 import json
 
@@ -93,7 +93,7 @@ class RolePrompt:
         role: str,
         expertise: str,
         personality: str = "professional and helpful",
-        constraints: List[str] = None
+        constraints: List[str] = None,
     ):
         self.role = role
         self.expertise = expertise
@@ -140,10 +140,9 @@ Thought:"""
         self.tools = tools
 
     def build(self, question: str) -> str:
-        tools_str = "\n".join([
-            f"- {t['name']}: {t['description']}"
-            for t in self.tools
-        ])
+        tools_str = "\n".join(
+            [f"- {t['name']}: {t['description']}" for t in self.tools]
+        )
 
         return self.TEMPLATE.format(tools=tools_str, question=question)
 
@@ -170,10 +169,14 @@ Respond with only the category name."""
 EXTRACT_ENTITIES = StructuredOutput(
     schema={
         "entities": [
-            {"name": "string", "type": "person|organization|location", "context": "string"}
+            {
+                "name": "string",
+                "type": "person|organization|location",
+                "context": "string",
+            }
         ]
     },
-    task="Extract named entities from text"
+    task="Extract named entities from text",
 )
 
 
@@ -187,13 +190,13 @@ if __name__ == "__main__":
             {
                 "question": "If a train travels 60 mph for 2 hours, how far does it go?",
                 "thinking": "Distance = speed × time. Speed is 60 mph, time is 2 hours.",
-                "answer": "120 miles"
+                "answer": "120 miles",
             }
-        ]
+        ],
     )
     print(cot.build("A car travels at 45 mph for 3 hours. How far does it go?"))
 
-    print("\n" + "="*50 + "\n")
+    print("\n" + "=" * 50 + "\n")
 
     # Few-shot
     few_shot = FewShotPrompt(
@@ -201,7 +204,7 @@ if __name__ == "__main__":
         examples=[
             {"input": "I love this product!", "output": "positive"},
             {"input": "Terrible experience.", "output": "negative"},
-            {"input": "It arrived on time.", "output": "neutral"}
-        ]
+            {"input": "It arrived on time.", "output": "neutral"},
+        ],
     )
     print(few_shot.build("Best purchase I've ever made!"))
